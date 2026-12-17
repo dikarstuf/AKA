@@ -1,17 +1,6 @@
 let pts=window.POINTS,rows=[];const $=i=>document.getElementById(i),f=v=>v===undefined?"–":v<1?v.toPrecision(3):v.toFixed(1);
-function showPairs(){$("top").innerHTML="";for(const [s,a,b] of topPairs(pts,200)){const li=document.createElement("li");li.textContent=`${a} dan ${b} (skor ${s.toFixed(2)})`;$("top").appendChild(li);}}
-$("osm").onclick=async()=>{$("osm").disabled=true;$("src").textContent="Mengambil data dari OpenStreetMap…";
- const kinds=["townhall","bus_station","hospital","university","marketplace","police","school","bank","place_of_worship","restaurant"];
- const q=`[out:json][timeout:60];nwr["amenity"~"^(${kinds.join("|")})$"]["name"](-6.97,107.54,-6.84,107.74);out center;`;
- const servers=["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter"],errors=[];
- let ok=false;
- for(const url of servers){const host=new URL(url).hostname;$("src").textContent=`Mengambil data dari ${host}…`;
-  try{const res=await fetch(url,{method:"POST",body:new URLSearchParams({data:q}),signal:AbortSignal.timeout(60000)});if(!res.ok)throw new Error("HTTP "+res.status);
-   const list=(await res.json()).elements.sort((a,b)=>kinds.indexOf(a.tags.amenity)-kinds.indexOf(b.tags.amenity)).map(e=>[e.tags.name,e.lat??e.center.lat,e.lon??e.center.lon]);
-   if(!list.length)throw new Error("data kosong");pts=list;ok=true;$("src").textContent=`Sumber: OpenStreetMap, ${list.length} lokasi di Bandung.`;showPairs();break;}
-  catch(err){errors.push(`${host}: ${err.message}`);console.error(host,err);}}
- if(!ok)$("src").textContent="Gagal mengambil data OSM ("+errors.join("; ")+"). Masih memakai data sebelumnya.";
- $("osm").disabled=false;};
+function showPairs(m=200){$("top").innerHTML="";for(const [s,a,b] of topPairs(pts,m)){const li=document.createElement("li");li.textContent=`${a} dan ${b} (skor ${s.toFixed(2)})`;$("top").appendChild(li);}}
+$("src").textContent=pts.length>20?`Sumber: OpenStreetMap, ${pts.length} lokasi di Bandung.`:"Memakai 20 lokasi contoh (koordinat perkiraan), bukan data OSM.";
 showPairs();
 function draw(){const lg=$("log").checked,W=Math.max(260,$("ch").clientWidth),H=300,all=rows.flatMap(r=>[r.it,r.rec]).filter(v=>v>0);if(!all.length){$("ch").innerHTML="";return;}
  const t=v=>lg?Math.log10(v):v,lo=lg?t(Math.min(...all)):0,hi=t(Math.max(...all)),xs=rows.map(r=>t(r.n)),x0=Math.min(...xs),x1=Math.max(...xs);
@@ -29,7 +18,8 @@ $("run").onclick=()=>{const sizes=[...new Set($("sizes").value.split(",").map(Nu
  w.postMessage({pts,sizes,o});};
 $("csv").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["n,iteratif_ms,strassen_ms\n"+rows.map(r=>[r.n,r.it??"",r.rec??""].join(",")).join("\n")]));a.download="running_time.csv";a.click();};
 
-function summary(){const r=rows.filter(r=>r.it&&r.rec).pop();if(!r)return;const q=r.it/r.rec;
+function summary(){showPairs(Math.min(500,rows[rows.length-1].n));
+ const r=rows.filter(r=>r.it&&r.rec).pop();if(!r)return;const q=r.it/r.rec;
  $("sum").textContent=`Pada n = ${r.n}, ${q>=1?"Strassen":"iteratif"} lebih cepat ${(q>=1?q:1/q).toFixed(2)} kali.`;}
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>$("sizes").value=b.dataset.s);
 $("run").addEventListener("click",()=>$("sum").textContent="");
