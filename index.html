@@ -1,0 +1,29 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matriks Jarak OSM Bandung: Iteratif vs Strassen</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Iteratif atau Strassen, mana lebih cepat?</h1>
+<p>Matriks jarak antar lokasi utama di Bandung (OpenStreetMap), diagregasi dengan perkalian matriks.</p></header>
+<main>
+<section class="panel">
+<button type="button" id="osm">Ambil data OSM</button><p id="src">Memakai 20 lokasi contoh (koordinat perkiraan).</p>
+<label for="alg">Algoritma</label>
+<select id="alg"><option value="both">Bandingkan keduanya</option><option value="it">Iteratif saja</option><option value="rec">Rekursif (Strassen) saja</option></select>
+<label for="sizes">Ukuran matriks (n)</label>
+<input id="sizes" type="text" inputmode="decimal" value="10,50,100,200,300,500">
+<div class="chips"><button type="button" data-s="1,10,20,50,100">Kecil</button><button type="button" data-s="10,50,100,200,300,500">Sedang</button><button type="button" data-s="128,256,512,1024">Besar (lebih lama)</button></div>
+<details><summary>Pengaturan lanjutan</summary>
+<label for="rep">Jumlah ulangan</label><input id="rep" type="number" min="1" value="3">
+<label for="leaf">Batas basis Strassen</label><input id="leaf" type="number" min="1" value="64">
+</details>
+<button id="run">Jalankan pengujian</button>
+<p id="st" role="status">Pilih ukuran, lalu jalankan.</p>
+</section>
+<div>
+<section><h2>Grafik running time</h2>
+<p class="legend"><span class="it">● Iteratif</span> <span class="st">● Strassen</span></p>
+<div id="ch"></div><label class="check"><input type="checkbox" id="log"> Skala logaritmik</label></section>
+<section><h2>Tabel perbandingan</h2><p id="sum"></p>
+<div class="scroll"><table><thead><tr><th>n</th><th>Iteratif (ms)</th><th>Strassen (ms)</th><th>Rasio I/S</th><th>Hasil sama?</th></tr></thead><tbody id="tb"></tbody></table></div>
+<button id="csv" class="ghost">Unduh CSV</button></section>
+<section><h2>Pasangan lokasi paling terhubung</h2><ol id="top"></ol></section>
+</div></main>
+<script src="data.js"></script><script src="core.js"></script><script src="app.js"></script></body></html>
