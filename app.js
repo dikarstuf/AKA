@@ -24,3 +24,46 @@ function summary(){showPairs(Math.min(500,rows[rows.length-1].n));
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>$("sizes").value=b.dataset.s);
 $("run").addEventListener("click",()=>$("sum").textContent="");
 addEventListener("resize",draw);
+
+// ===== Penjelasan setiap percobaan =====
+let opsi;
+const angka=x=>x.toLocaleString("id-ID");
+const kotak=document.createElement("section");
+kotak.innerHTML='<h2>Apa yang terjadi?</h2><div id="desc">Jalankan pengujian untuk melihat penjelasan.</div>';
+$("tb").closest("section").after(kotak);
+$("run").addEventListener("click",()=>{opsi={alg:$("alg").value,leaf:Math.max(1,+$("leaf").value||64),rep:Math.max(1,+$("rep").value||1)};$("desc").textContent="Menghitung…";});
+function jelaskan(){
+ const pakaiIt=opsi.alg!=="rec",pakaiRec=opsi.alg!=="it";
+ $("desc").innerHTML=`<p>Setiap waktu adalah nilai tengah dari ${opsi.rep} ulangan.</p>`+rows.map(r=>{
+  const n=r.n;let m=n,s=1,t=0;while(m>opsi.leaf){m=Math.ceil(m/2);s*=2;t++;}
+  let h=`<h3>n = ${n}</h3>`;
+  if(pakaiIt)h+=`<p><b class="it">Iteratif:</b> tiga perulangan bersarang melakukan ${angka(n**3)} perkalian. Waktu ${f(r.it)} ms.</p>`;
+  if(pakaiRec){
+   h+=`<p><b class="st">Strassen:</b> `;
+   if(t===0)h+=`n tidak melebihi batas basis ${opsi.leaf}, jadi matriks tidak dipecah dan dihitung dengan cara iteratif (${angka(n**3)} perkalian).`;
+   else h+=`${m*s>n?`matriks diberi padding menjadi ${m*s} × ${m*s}, lalu `:"matriks "}dipecah ${t} tingkat sampai submatriks ${m} × ${m}. Ada ${angka(7**t)} perkalian submatriks, total ${angka(7**t*m**3)} perkalian, ditambah penjumlahan dan pengurangan matriks.`;
+   h+=` Waktu ${f(r.rec)} ms.</p>`;}
+  if(pakaiIt&&pakaiRec){
+   const q=r.it/r.rec;
+   h+=`<p><b>Perbandingan:</b> ${t===0?"keduanya menjalankan perhitungan yang sama, sehingga selisih waktu hanya variasi pengukuran":q>=1?`Strassen lebih cepat ${q.toFixed(2)} kali karena penghematan perkaliannya melebihi beban tambahan`:`iteratif lebih cepat ${(1/q).toFixed(2)} kali, kemungkinan karena beban penjumlahan dan alokasi memori Strassen`}. Hasil kedua matriks ${r.same?"sama":"berbeda"}.</p>`;}
+  return h;}).join("");
+}
+const ringkasanLama=summary;
+summary=function(){ringkasanLama();jelaskan();};
+
+// ===== Tambahan untuk rubrik =====
+$("leaf").value=128;
+const tombol=(teks,ukuran)=>{const b=document.createElement("button");b.type="button";b.textContent=teks;
+ b.onclick=()=>{$("sizes").value=ukuran;$("rep").value=5;};document.querySelector(".chips").appendChild(b);};
+tombol("Uji lengkap","1,10,20,50,100,200,256,300,500,512,768,1024,2048");
+tombol("Uji padding","256,257,512,513,1024,1025");
+const gambarLama=draw;
+draw=function(){gambarLama();const s=$("ch").querySelector("svg");if(!s)return;
+ const [,,w,h]=s.getAttribute("viewBox").split(" ").map(Number);s.setAttribute("viewBox",`0 -18 ${w} ${h+36}`);
+ s.insertAdjacentHTML("beforeend",`<text x="2" y="-5">Waktu (ms)</text><text x="${w/2}" y="${h+13}" text-anchor="middle">Ukuran matriks (n)</text>`);};
+$("log").onchange=draw;addEventListener("resize",()=>draw());
+const kasus=document.createElement("section");
+kasus.innerHTML=`<h2>Kasus terbaik dan terburuk</h2><div class="scroll"><table><thead><tr><th>Algoritma</th><th>Terbaik</th><th>Rata-rata</th><th>Terburuk</th></tr></thead>
+<tbody><tr><td>Iteratif</td><td>Θ(n³)</td><td>Θ(n³)</td><td>Θ(n³)</td></tr><tr><td>Strassen</td><td>Θ(n^2,807)</td><td>Θ(n^2,807)</td><td>Θ(n^2,807)</td></tr></tbody></table></div>
+<p>Jumlah operasi hanya bergantung pada n, bukan isi matriks. Pada Strassen, ukuran yang bisa terus dibagi dua tidak butuh padding; ukuran lain ditambah baris dan kolom nol sehingga kerjanya sedikit lebih banyak.</p>`;
+$("tb").closest("section").after(kasus);
