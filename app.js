@@ -28,7 +28,7 @@ document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>$("sizes").value=
 $("run").addEventListener("click",()=>$("sum").textContent="");
 addEventListener("resize",draw);
 
-// ===== Penjelasan setiap percobaan =====
+// Penjelasan setiap percobaan 
 let opsi;
 const angka=x=>x.toLocaleString("id-ID");
 const kotak=document.createElement("section");
@@ -53,12 +53,21 @@ function jelaskan(){
 const ringkasanLama=summary;
 summary=function(){ringkasanLama();jelaskan();};
 
-// ===== Tambahan untuk rubrik =====
+// Tambahan untuk rubrik
 $("leaf").value=128;
-const tombol=(teks,ukuran)=>{const b=document.createElement("button");b.type="button";b.textContent=teks;
- b.onclick=()=>{$("sizes").value=ukuran;$("rep").value=5;};document.querySelector(".chips").appendChild(b);};
-tombol("Uji lengkap","1,10,20,50,100,200,256,300,500,512,768,1024,2048");
-tombol("Uji padding","256,257,512,513,1024,1025");
+const infoBox=document.createElement("p");infoBox.id="info";infoBox.hidden=true;
+infoBox.style.cssText="margin:8px 0 0;padding:10px;border:1px solid var(--l);border-radius:8px;font-size:14px";
+document.querySelector(".chips").after(infoBox);
+let infoAktif=null;
+const tombol=(teks,ukuran,info)=>{
+ const b=document.createElement("button");b.type="button";b.append(teks+" ");
+ const i=document.createElement("span");i.textContent="ⓘ";i.title="Penjelasan";i.setAttribute("role","button");i.setAttribute("tabindex","0");i.setAttribute("aria-label","Penjelasan "+teks);i.style.cssText="font-size:13px;opacity:.75;margin-left:4px";
+ const buka=e=>{e.stopPropagation();if(infoAktif===teks){infoBox.hidden=true;infoAktif=null;}else{infoBox.innerHTML=`<b>${teks}</b><br>${info}`;infoBox.hidden=false;infoAktif=teks;}};
+ i.onclick=buka;i.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();buka(e);}};
+ b.onclick=()=>{$("sizes").value=ukuran;$("rep").value=5;};
+ b.append(i);document.querySelector(".chips").appendChild(b);};
+tombol("Uji lengkap","1,10,20,50,100,200,256,300,500,512,768,1024,2048","Menguji 13 ukuran dari 1 sampai 2048 dengan 5 ulangan. Tujuannya menentukan kelas kompleksitas dari kemiringan grafik (iteratif sekitar n³, Strassen sekitar n^2,807) dan mencari ukuran n tempat Strassen mulai lebih cepat daripada iteratif.");
+tombol("Uji padding","256,257,512,513,1024,1025","Membandingkan ukuran yang bisa dibagi dua terus (256, 512, 1024) dengan ukuran yang hanya lebih besar satu (257, 513, 1025). Tujuannya melihat kasus terbaik dan terburuk Strassen secara praktis: ukuran yang tidak pas dibagi dua perlu tambahan baris dan kolom nol (padding), sehingga bisa lebih lambat.");
 const gambarLama=draw;
 draw=function(){gambarLama();const s=$("ch").querySelector("svg");if(!s)return;
  const [,,w,h]=s.getAttribute("viewBox").split(" ").map(Number);s.setAttribute("viewBox",`0 -18 ${w} ${h+36}`);
