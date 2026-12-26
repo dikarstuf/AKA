@@ -19,8 +19,11 @@ $("run").onclick=()=>{const sizes=[...new Set($("sizes").value.split(",").map(Nu
 $("csv").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["n,iteratif_ms,strassen_ms\n"+rows.map(r=>[r.n,r.it??"",r.rec??""].join(",")).join("\n")]));a.download="running_time.csv";a.click();};
 
 function summary(){showPairs(Math.min(500,rows[rows.length-1].n));
- const r=rows.filter(r=>r.it&&r.rec).pop();if(!r)return;const q=r.it/r.rec;
- $("sum").textContent=`Pada n = ${r.n}, ${q>=1?"Strassen":"iteratif"} lebih cepat ${(q>=1?q:1/q).toFixed(2)} kali.`;}
+const r=rows.filter(r=>r.it&&r.rec).pop();if(!r)return;
+ $("sum").textContent=`Pada n = ${r.n}: ${vonis(r)}`;}
+function vonis(r){const lambat=Math.max(r.it,r.rec),cepat=Math.min(r.it,r.rec),p=(lambat-cepat)/lambat*100;
+ if(p<5)return `kedua algoritma sama cepat (selisih hanya ${p.toFixed(1)}%, masih dalam batas variasi pengukuran).`;
+ return `${r.rec<r.it?"Strassen":"Iteratif"} lebih cepat. Waktunya ${p.toFixed(0)}% lebih singkat (${cepat<1?cepat.toPrecision(2):cepat.toFixed(1)} ms berbanding ${lambat<1?lambat.toPrecision(2):lambat.toFixed(1)} ms).`;}
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>$("sizes").value=b.dataset.s);
 $("run").addEventListener("click",()=>$("sum").textContent="");
 addEventListener("resize",draw);
@@ -44,8 +47,7 @@ function jelaskan(){
    else h+=`${m*s>n?`matriks diberi padding menjadi ${m*s} × ${m*s}, lalu `:"matriks "}dipecah ${t} tingkat sampai submatriks ${m} × ${m}. Ada ${angka(7**t)} perkalian submatriks, total ${angka(7**t*m**3)} perkalian, ditambah penjumlahan dan pengurangan matriks.`;
    h+=` Waktu ${f(r.rec)} ms.</p>`;}
   if(pakaiIt&&pakaiRec){
-   const q=r.it/r.rec;
-   h+=`<p><b>Perbandingan:</b> ${t===0?"keduanya menjalankan perhitungan yang sama, sehingga selisih waktu hanya variasi pengukuran":q>=1?`Strassen lebih cepat ${q.toFixed(2)} kali karena penghematan perkaliannya melebihi beban tambahan`:`iteratif lebih cepat ${(1/q).toFixed(2)} kali, kemungkinan karena beban penjumlahan dan alokasi memori Strassen`}. Hasil kedua matriks ${r.same?"sama":"berbeda"}.</p>`;}
+   h+=`<p><b>Perbandingan:</b> ${t===0?"keduanya menjalankan perhitungan yang sama. ":""}${vonis(r)} Hasil kedua matriks ${r.same?"sama":"berbeda"}.</p>`;}
   return h;}).join("");
 }
 const ringkasanLama=summary;
